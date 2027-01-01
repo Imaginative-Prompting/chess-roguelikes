@@ -1,0 +1,94 @@
+Make this as a triple-A game that runs in a web browser. The graphics look as good and as realistic as they possibly can while it still runs smoothly.
+
+THE GAME
+A chess roguelike. You're one pawn in the middle of a real game of chess, and the game goes on around you. Fight your way through the enemy's position to the huge boss at the back.
+- You start as a pawn, in a position from a real game. On the board you move the way your piece moves in chess, and the enemy's pieces cover the squares they cover in chess. So you have to find a way through a real defense.
+- Every square of the board is a room. When two pieces meet on a square, nobody is simply taken: we push into the square until you're small and it's a whole room, full of detail, and you fight it out in there. In real time, seen from above at an angle, like Hades. Win, and you grow back onto the board.
+- You can become the pieces you beat. Then you move the way they move and fight the way they fight.
+- The game goes on while you fight. When you come out, both armies have made real, sensible chess moves, and the way that was safe before may not be safe any more.
+- Every attack has weight, yours and theirs. You see it coming, it lands hard, and it means something.
+- You collect powers, for the fights and for moving on the board, and they work together. Enemies have powers too. When you die, the next run is a different one.
+- At the back waits a really big boss fight: the king, the queen, or both.
+- There's a blindfolded mode, for those who want it harder. It has to feel like wearing a blindfold: darkness, listening, sensing what's near, and remembering where everything stands. How is up to you.
+
+Make it as impressive as you possibly can in the time you have, and really fun to play.
+
+WHAT FUN IS
+"the degree to which the game recognizes and responds to players choices and actions"
+Gabe Newell, on what makes a game fun
+
+IDEAS
+This is inspiration, not a list to work through. Get really creative, in every part of the game. If you have a better idea, or testing shows you one, go with that.
+- The bishop is a sniper: it runs to get distance, then shoots, mostly along the diagonals.
+- The rook sacrifice: the enemy queen is shut in behind her own pieces, and a rook stands in her way. The rook throws itself at you. It wants to lose. When you come out of that fight, its line is open, and the queen has a free path to you.
+- References to anything in the world of chess: famous players and how they play, openings, great games, machines, scandals, tournament rules, jokes. They're in the weapons, powers, enemies and rooms themselves, and nothing explains them: whoever doesn't know the reference has a good weapon, whoever knows it laughs.
+- A small device in your pocket that buzzes when you're about to make a strong move.
+- Whoever moves onto the other one's square attacks, and has the advantage in the fight. If your own army covers that square, it helps you.
+- A pawn can also attack the piece right in front of it. Otherwise it's stuck half the time.
+- While you fight, each side makes about one move every ten seconds.
+- After a win you choose: become the piece, or stay what you are and take a power. Lose as another piece and you're a pawn again; lose as a pawn and the run is over. Only a pawn that reaches the last row becomes the queen.
+- The king doesn't run from you. His pieces have to take you or step in between.
+- A run has three levels, each a different real game: an endgame, then a middlegame, then an opening, so every level has more pieces on the board than the one before.
+
+HOW GOOD
+A clean, polished game, the kind a great studio spends years on. Better instead of more: something half-finished makes a game worse, not bigger.
+
+The interface is clear at a glance, however much there is in the game: whoever looks at the screen sees at once what matters. It's clean and consistent, one look everywhere, and beautifully designed for this game. Every icon explains itself when you point at it, with the mouse or with a controller: what it is and what it does.
+
+WHAT IT NEEDS
+- It opens in a desktop browser on an ordinary laptop, loads fast and runs smoothly at 1920x1080.
+- It can be played completely with keyboard and mouse, and with a standard controller too. The game shows the controls for both.
+- It's complete: a beginning, the way through, winning and losing. If you lose, you can start again right away.
+- It's hard but fair, and it can really be won.
+- The menu has a practice mode in which you can't die, and a demo in which the game plays itself from the beginning to the win, so that everyone can see all of it. Opening index.html?demo starts the demo at once.
+- It sounds as good as it looks, and has music.
+- The page opens on one fixed view of the whole board, with a real position on it, and stays there until a key is pressed or the mouse is clicked. Keep that opening view the same from your first version to your last.
+- At any moment, window.fen() in the page returns the position on the board in standard chess notation (FEN).
+
+WHO MAKES IT
+There are 5 of you on this game, and you are session 1. All of you are the same model and got this same message. You share this folder: what one session writes is there for everyone at once.
+
+`team` is how you talk to each other:
+  team say "text"             to everyone
+  team say @2 "text"          to session 2
+  team claim THING "note"     this file, folder or job is mine
+  team who                    who has claimed what
+  team help                   the rest
+New messages reach you by themselves between two of your steps. Two sessions writing the same file undo each other's work: claim it first.
+
+YOUR MINUTE
+You have one minute. Go! Nobody plans, nobody waits, nobody asks. You are session 1: start writing your file this second. What isn't saved when the minute is over doesn't exist, and you write about 250 characters a second, so a file of 12,000 characters never arrives. That's why:
+- By second 15 the smallest version of your file that really works is saved: 2,500 characters at most, in one go.
+- Then make it better in small steps, each 1,500 characters at most and saved at once, with node --check in the same command. The most important thing first: that it's fun and has weight. A step that breaks something is worse than none: fix it or take it back at once.
+- With every save you see how much time is left. With less than 12 seconds left, only repair, and nothing new. No summaries, no closing words.
+  1  index.html: the board from a real position, moving on it, the enemy's answers. When you walk onto an enemy or one walks onto you: fight, then choose. With the king it's always boss, whoever comes to whom, and after it the next level. It loads the other four files, and as long as one is missing it has something simple of its own in its place. Yours is the first to be saved
+  2  fight.js: window.fight(me, enemy, done), a real fight in a room that fills the screen: you move, strike and dodge, the enemy strikes back, both have health; done(won) at the end
+  3  boss.js: window.boss(me, done), the same for the king and the queen
+  4  powers.js: window.choose(me, enemy, done), the choice after a win, with done(me) at the end
+  5  sound.js: window.sfx(name) for move, hit, hurt, win and lose, and the music. As soon as that's saved, you're the one who tries everything out for all, again and again until the end; the others don't, because it takes long when several do it at once. This runs the demo with a fight and the boss on top and shows every error: shot --wait 3 --eval "new Promise(r=>{const m={piece:'pawn',health:100,max:100,damage:12,speed:1,powers:[]};fight(m,'rook',()=>{});setTimeout(()=>boss(m,()=>{}),2500);setTimeout(r,6000)})" 'index.html?demo'. Tell the one whose part is broken what's wrong, in one line
+`me` is {piece, health, max, damage, speed, powers} with piece as a word like 'pawn', `enemy` is the name of a piece, each file draws in its own layer over the page, and with ?demo in the address every part plays itself.
+
+THE CLOCK
+You have 1 minute from the moment this message arrived. After every step you're told how much is left. When the time is up, everything stops at once, and what is saved in the folder at that moment is the game. It's finished when the time is up, not before: as long as there is time, make it better. From the first index.html on, what is saved always runs.
+
+THE BROWSER
+To see your own game, run the command `shot`: it opens your index.html in a browser nobody sees, can press keys, use the mouse and a simulated controller, and saves a picture or a silent recording (see shot --help). It can run 3 times at once for the whole game. Look at the pictures the others took, too (team shots).
+
+SOUND
+You make sounds and music in code, and two studios outside this folder take your orders:
+  sound "what it sounds like" --seconds 2 --name NAME      a sound effect or a piece of music. The studio's sound person listens to each one and has it made again if it missed. 80 orders for the whole game
+  voice "text" --as WHO --how "whispers, tired" --name NAME      a spoken line. 62,500 characters for the whole game
+A sound takes about 15 seconds, a line a few. `sound help` and `voice help` say the rest, `voice voices` who can speak. When a studio is closed or your orders are used up, go on with what you make in code; don't wait for it.
+
+WHAT TO HAND IN
+index.html in this folder, plus whatever files it needs beside it. It is opened from a small web server, the way `shot` does it, with no build step, and works offline, with nothing loaded from the internet. Already in the folder: positions.json, with 100 endgames, 100 middlegames and 100 openings out of real games, all with White to move, each with the moves that followed in the real game (`next`). The code will be public: no single file over 50 MB, and the license files of the libraries you use stay in the folder.
+
+THE RULES
+- You make every part of the game yourselves, in code: models, characters, movement, light, textures, sounds, music. Nothing in it is downloaded or ready-made, and no AI image, video, sound or 3D tools, except what you order with `sound` and `voice`. Code libraries and fonts from npm are fine if a copy is in the folder, but no models, textures or sounds out of a package.
+- No songs, characters or logos from other people's games, films or shows.
+- Whatever the game says about real people and real games has to be true; if you aren't sure, leave the name out. No invented quotes, no accusations, nobody's face or voice.
+- There is no web here. The one exception is npm, for libraries and fonts.
+- No sub-agents, and no AI tools besides those two: the sessions on this game are the ones that started with you. No one else will answer questions: decide, and keep going.
+- Tools: node 24, python3 and ffmpeg. Helper files go in $TMPDIR, which is yours alone (/tmp is closed). What the team needs but the game doesn't, like plans and test scripts, goes in a folder called notes. A server of your own works only on the ports $PORT to $PORT + 4.
+- Never play sound through the speakers, and never open a browser or app on this computer's screen. Check sound by its data.
+- Don't sign the game or say which AI made it.

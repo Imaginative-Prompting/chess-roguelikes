@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Passed Pawn</title>
+<meta name="description" content="A chess roguelike. You are one pawn in a real game.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230e0d0c'/%3E%3Cpath fill='%23e8c26a' d='M16 5a5 5 0 0 1 3 9l1.6.9v1.6h-2.1c.3 4 1.700 6.300 4.500 8.500V27H9v-2c2.800-2.200 4.200-4.500 4.500-8.500h-2.100v-1.600L13 14a5 5 0 0 1 3-9z'/%3E%3C/svg%3E">
+<style>
+  html{font-size:calc(clamp(9.5px,min(100vw / 120,100vh / 67.5),40px)*var(--ui,1))}
+  html,body{margin:0;height:100%;background:#0b0a09;overflow:hidden;overscroll-behavior:none;color:#efe6d2;cursor:default;-webkit-user-select:none;user-select:none}
+  #view{position:fixed;inset:0;width:100vw;height:100vh;display:block;outline:none}
+  #ui{position:fixed;inset:0;pointer-events:none}
+  @font-face{font-family:Marcellus;src:url(./assets/fonts/marcellus.woff2) format("woff2");font-display:block}
+  #cover{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:22px;background:#0b0a09;transition:opacity .9s ease .05s;z-index:5;pointer-events:none}
+  #cover.off{opacity:0}
+  #cover span{font:400 clamp(20px,2.1vw,40px)/1 Marcellus,Georgia,serif;letter-spacing:.42em;margin-right:-.42em;text-transform:uppercase;color:#cdbf9f}
+  #cover i{display:block;width:clamp(150px,15vw,290px);height:1px;background:#2b2620;overflow:hidden}
+  #cover i::after{content:"";display:block;height:100%;background:#e8c26a;transform-origin:0 0;transform:scaleX(var(--k,.04));transition:transform .5s ease-out}
+  /* the opening view as a picture, drawn by the game itself (notes/tools/first-picture.mjs): it stands here from the first moment on, and the live one takes its place. The title stands where the interface will write it (src/ui/ui.css .title) */
+  #cover img{position:absolute;top:50%;left:50%;height:100%;transform:translate(-50%,-50%)}
+  #cover img.tall{height:auto;width:100%}
+  .pic #cover span,.pic #cover i{display:none}
+  #first{display:none;position:fixed;left:6.2rem;bottom:3.6rem;z-index:6;pointer-events:none;color:#f1e8d5;text-shadow:0 0 2.5rem rgba(0,0,0,.8),0 .1rem .6rem rgba(0,0,0,.7);transition:opacity .5s ease;-webkit-font-smoothing:antialiased}
+  .pic #first{display:block}
+  #first.off{opacity:0}
+  #first b{display:block;font:400 5rem/1.04 Marcellus,Georgia,serif;letter-spacing:.13em;white-space:nowrap;font-feature-settings:"lnum","kern"}
+  #first i{display:block;position:relative;margin-top:1rem;height:1.755rem;transition:opacity .3s ease}
+  #first.done i{opacity:0}
+  #first i::before,#first i::after{content:"";position:absolute;left:.2rem;top:50%;width:19.3rem;height:max(2px,.14rem);background:#0b0a0961}
+  #first i::after{background:#f7e6bd;box-shadow:0 0 .5rem rgba(0,0,0,.55);transform-origin:0 0;transform:scaleX(var(--k,.04));transition:transform .5s ease-out,background .2s}
+  #first.key i::after{background:#fff;box-shadow:0 0 .7rem #e8c26a}
+  #soon{position:fixed;left:50%;bottom:7.2vh;width:clamp(110px,9vw,180px);height:1px;transform:translateX(-50%);background:#e8c26a38;overflow:hidden;opacity:0;transition:opacity .4s ease;pointer-events:none}
+  #soon.on{opacity:1;transition-delay:.35s}
+  #soon.on i{position:absolute;inset:0 auto 0 0;width:36%;background:#e8c26a;animation:soon 1.3s ease-in-out infinite alternate}
+  @keyframes soon{from{transform:translateX(-20%)}to{transform:translateX(200%)}}
+  #fatal{z-index:6;position:fixed;inset:0;display:none;place-items:center;font:18px/1.5 Georgia,serif;text-align:center;padding:10vw;background:#0b0a09}
+</style>
+<script>window.fen = () => 'r2q1rk1/1b1n1pbp/pp3np1/2pPp3/P1P1P3/2NB3P/1P2N1P1/R1B1QRK1 w - - 2 14'; /* the position the page opens on, until the game itself is here (src/main.js) */</script>
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js","three/addons/":"./vendor/three/addons/"}}</script>
+<link rel="preload" href="./assets/fonts/marcellus.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="modulepreload" href="./vendor/three/three.module.min.js">
+<link rel="modulepreload" href="./vendor/three/three.core.min.js">
+</head>
+<body>
+<canvas id="view" tabindex="0"></canvas>
+<div id="ui"></div>
+<div id="soon"><i></i></div>
+<div id="cover"><span>Passed Pawn</span><i></i></div>
+<div id="first"><b>PASSED<br>PAWN</b><i></i></div>
+<script>
+{
+  // Which picture fits this window? (The demo begins in the dark of a box, and a window of a very unusual shape waits on a quiet page.)
+  // And whoever presses a key before the game is here has pressed it all the same: flow.title
+  const root = document.documentElement, title = document.getElementById('first'), first = (window.first = { key: false });
+  try {
+    const { uiScale } = JSON.parse(localStorage.getItem('passed-pawn') || '{}');
+    if (uiScale > 0) root.style.setProperty('--ui', uiScale);
+  } catch { /* a browser that keeps nothing */ }
+  const shape = innerWidth / innerHeight;
+  if (!/[?&]demo\b/.test(location.search) && shape >= 0.8 && shape <= 2.4) {
+    const img = new Image();
+    img.alt = ''; img.decoding = 'sync'; img.fetchPriority = 'high';
+    if (shape < 1.5) img.className = 'tall';
+    img.src = `./assets/world/open-${shape < 1.5 ? '080' : shape <= 1.778 ? 169 : shape <= 2.059 ? 206 : 240}.webp`;
+    document.getElementById('cover').append(img);
+    root.classList.add('pic');
+  }
+  first.on = (e) => { if (!e.repeat && !e.metaKey && !e.ctrlKey && !e.altKey) { first.key = true; title.classList.add('key'); } };
+  for (const type of ['keydown', 'pointerdown']) addEventListener(type, first.on, { passive: true });
+}
+</script>
+<div id="fatal">This game needs WebGL&nbsp;2.<br>Please open it in a current desktop browser with graphics acceleration switched on.</div>
+<script>
+// One file lost on its way (a small server, a busy computer), and the game would never begin. Then the page loads itself again, twenty times at the most: what has arrived already lies in the cache
+first.again = () => {
+  if (first.lost || window.G?.flow?.got >= 1) return;
+  first.lost = true;
+  if (location.protocol === 'file:') { // opened with a double click: there a browser loads no modules, and trying again doesn't help
+    const e = document.getElementById('fatal');
+    e.textContent = 'This game needs a small web server. README.md says how to start one.';
+    e.style.display = 'grid';
+    return;
+  }
+  const n = (history.state?.lost || 0) + 1, say = document.getElementById('fatal');
+  history.replaceState(n < 21 ? { lost: n } : null, '');
+  if (n < 21) return void setTimeout(() => location.reload(), 300);
+  say.textContent = 'A part of the game did not arrive. Please load this page again.';
+  say.style.display = 'grid';
+};
+</script>
+<script type="module" src="./src/main.js" onerror="first.again()"></script>
+</body>
+</html>

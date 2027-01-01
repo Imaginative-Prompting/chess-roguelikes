@@ -1,0 +1,29 @@
+<!doctype html><meta charset=utf8><title>The Pawn</title><style>body{margin:0;height:100vh;overflow:hidden;background:radial-gradient(#4a3526,#070608);color:#f3e6cc;font:18px Georgia;perspective:1300px}
+#b{position:absolute;left:50%;top:47%;width:760px;height:760px;margin:-380px;transform:rotateX(40deg);transform-style:preserve-3d;display:grid;grid-template:repeat(8,1fr)/repeat(8,1fr);box-shadow:0 50px 90px #000,0 0 0 20px #3b2214}
+#b div{background:#c9a87c;display:grid;place-items:center;font-size:80px;line-height:1;transform-style:preserve-3d}#b .d{background:#6b432a}#b .m{box-shadow:inset 0 0 0 5px #ffd76a;cursor:pointer}#b .m:hover{background:#ffd76a}#b .x{box-shadow:inset 0 0 26px #f22}
+#b i{font-style:normal;color:#17131a;transform:rotateX(-40deg) translateY(-14px);text-shadow:0 1px #665,0 5px 5px #000}#b .w{color:#fff3dc;text-shadow:0 2px #a98,0 6px 6px #000}#b .me{color:#ffd24a;text-shadow:0 0 22px #fb0,0 5px 5px #000}
+#h{position:absolute;bottom:18px;width:100%;text-align:center}</style><div id=b></div><div id=h></div>
+<script src=fight.js></script><script src=boss.js></script><script src=powers.js></script><script src=sound.js></script><script>
+const N={p:'pawn',n:'knight',b:'bishop',r:'rook',q:'queen',k:'king'},G={p:'♟',n:'♞',b:'♝',r:'♜',q:'♛',k:'♚'},V={p:1,n:3,b:3,r:5,q:9,k:50},demo=location.search.includes('demo'),$=i=>document.getElementById(i),S=n=>window.sfx&&sfx(n)
+const F=['8/5pk1/4p1p1/3p3p/3P1P1P/4P1P1/5PK1/8','r4rk1/pp3ppp/2n1b3/3p4/3P4/2NB1N2/PP3PPP/R4RK1','r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R']
+let pos,B,at,lv=0,busy=0,me
+const W=c=>c&&c<'a'
+function load(){B=[];for(const c of F[lv].replace(/\//g,''))+c?B.push(...Array(+c).fill('')):B.push(c);at=B.lastIndexOf('P',44);if(at<0)at=B.indexOf('P');B[at]=me.piece=='pawn'?'P':L(me.piece);draw()}
+const L=p=>Object.keys(N).find(k=>N[k]==p).toUpperCase()
+function mv(i){const c=B[i],w=W(c),t=c.toLowerCase(),x=i%8,y=i>>3,o=[],a=(X,Y,m)=>{if(X<0||Y<0||X>7||Y>7)return;const j=Y*8+X,d=B[j];if(d&&W(d)==w||m==1&&d||m==2&&!d)return;o.push(j);return!d}
+if(t=='p'){const s=w?-1:1;a(x,y+s,i==at?0:1)&&y==(w?6:1)&&a(x,y+2*s,1);a(x-1,y+s,2);a(x+1,y+s,2)}else for(let p=-2;p<3;p++)for(let q=-2;q<3;q++){const k=p*p+q*q;if(t=='n'?k==5:k==1&&t!='b'||k==2&&t!='r')for(let n=1;a(x+p*n,y+q*n)&&t!='n'&&t!='k';n++);}return o}
+window.fen=()=>{let s='';B.forEach((c,i)=>{s+=(i&&i%8==0?'/':'')+(c||1)});return s.replace(/1+/g,m=>m.length)+' w - - 0 1'}
+function draw(){const m=busy?[]:mv(at),t=new Set;B.forEach((c,i)=>c&&!W(c)&&mv(i).forEach(j=>t.add(j)));$('b').innerHTML=B.map((c,i)=>`<div onclick=go(${i}) class="${(i+(i>>3))%2?'d':''} ${m.includes(i)?t.has(i)?'m x':'m':''}">${c?`<i class="${i==at?'me':W(c)?'w':''}">${G[c.toLowerCase()]}</i>`:''}</div>`).join('');$('h').textContent=`Level ${lv+1}/3 · ${me.piece} · ♥ ${Math.ceil(me.health)} · gold: your moves, red: guarded · click or arrows + Enter · pad: stick + A`}
+function meet(j,mine){const e=N[B[j].toLowerCase()],f=e=='king'?(m,d)=>(window.boss||sim)(m,d):(m,d)=>(window.fight||sim)(m,e,d);busy=1;f(me,w=>{if(!w){if(me.piece!='pawn'){me.piece='pawn';me.health=me.max;B[at]='P';B[j]='';busy=0;return draw()}S('lose');return start()}
+if(e=='king'){lv++;if(lv>2){$('h').textContent='CHECKMATE. You won. Click to play again';lv=0;S('win');$('h').onclick=start;return}me.health=me.max;busy=0;return load()}
+(window.choose||((m,e,d)=>d(m)))(me,e,m=>{me=m||me;B[mine?at:j]='';if(mine)at=j;B[at]=L(me.piece);busy=0;mine?foe():draw()})})}
+const sim=(m,e,d)=>setTimeout(()=>(d||e)(true),600)
+function go(j){if(busy||!mv(at).includes(j))return;S('move');if(B[j])return meet(j,1);B[j]=B[at];B[at]='';at=j;if(j<8&&me.piece=='pawn'){me.piece='queen';B[j]='Q'}foe()}
+function foe(){busy=1;draw();setTimeout(()=>{let b=[-1];B.forEach((c,i)=>c&&!W(c)&&mv(i).forEach(j=>{const s=(B[j]?V[B[j].toLowerCase()]*3:0)+(j==at?4:0)+Math.random()*3-(c=='k'?2:0);if(s>b[0])b=[s,i,j]}));busy=0;if(b[1]==null)return draw();if(b[2]==at)return meet(b[1],0);B[b[2]]=B[b[1]];B[b[1]]='';S('move');draw()},450)}
+function start(){if(pos)F.forEach((_,i)=>{const a=pos[i].filter(p=>/P/.test(p.fen));F[i]=a[Math.random()*a.length|0].fen.split(' ')[0]});$('h').onclick=null;lv=0;busy=0;me={piece:'pawn',health:100,max:100,damage:12,speed:1,powers:[]};load();window.powerBar?.(me)}
+start()
+let T=0;fetch('positions.json').then(r=>r.json()).then(p=>{pos=[p.endgame,p.middlegame,p.opening];if(!T){F[0]=pos[0][0].fen.split(' ')[0];load()}}).catch(()=>{})
+let cur=0,gp=0;setInterval(()=>{const g=navigator.getGamepads()[0];if(!g)return;const b=g.buttons,n=b[0].pressed?'Enter':b[14].pressed||g.axes[0]<-.5?'ArrowLeft':b[15].pressed||g.axes[0]>.5?'ArrowRight':0;if(n&&n!=gp)key(n);gp=n},50);const key=k=>{T=1;if(busy)return;const m=mv(at);if(!m.length)return foe();if(k=='Enter'||k==' ')return go(m[cur%m.length]);if(/Arrow|^[wasd]$/.test(k)){cur=(cur+(/Left|Up|a|w/.test(k.replace('Arrow',''))?m.length-1:1))%m.length;draw();$('b').children[m[cur]].style.background='#ffd76a'}}
+addEventListener('keydown',e=>key(e.key))
+if(demo)setInterval(()=>{if(busy)return;const k=B.indexOf('k'),m=mv(at),d=j=>j==k?-99:Math.hypot(j%8-k%8,(j>>3)-(k>>3))+Math.random()*2;m.length?go(m.sort((a,b)=>d(a)-d(b))[0]):foe()},900)
+</script>
